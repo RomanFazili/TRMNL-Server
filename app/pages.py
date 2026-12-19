@@ -22,7 +22,7 @@ templates = Environment(
 
 
 def day_label(day: date, today: date) -> str:
-    if day == today:
+    if day <= today:  # Earlier days are events that are still going on.
         return "Today"
     if day == today + timedelta(days=1):
         return "Tomorrow"
@@ -34,7 +34,8 @@ async def _home(now: datetime) -> dict:
     return {
         "current": forecast[0],
         "chart": weather_chart(forecast),
-        "events": [(day_label(event.start.date(), now.date()), event) for event in events],
+        "calendar_available": events is not None,
+        "events": [(day_label(event.start.date(), now.date()), event) for event in events or []],
     }
 
 

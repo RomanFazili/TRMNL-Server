@@ -12,7 +12,11 @@ class Settings(BaseSettings):
     base_url: str
     device_token: str
     device_id: str
+    calendar_url: str
     timezone: ZoneInfo = ZoneInfo("Europe/Amsterdam")
     night_start: time = time(23, 0)
     wake_time: time = time(6, 45)
     preview: bool = False
+
+
+settings = Settings()

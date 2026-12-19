@@ -14,12 +14,14 @@
           <div class="meta"></div>
           <div class="content">
             <span class="label label--inverted">{{ day }}</span>
-            <span class="value value--small">{{ event.start.strftime("%H:%M") }} – {{ event.end.strftime("%H:%M") }}</span>
-            <span class="title">{{ event.title }}</span>
+            <span class="value value--small">
+              {%- if event.all_day %}All day{% else %}{{ event.start.strftime("%H:%M") }} – {{ event.end.strftime("%H:%M") }}{% endif -%}
+            </span>
+            <span class="title" data-clamp="1">{{ event.title }}</span>
           </div>
         </div>
         {% else %}
-        <span class="title">Nothing planned</span>
+        <span class="title">{{ "Nothing planned" if calendar_available else "Calendar unavailable" }}</span>
         {% endfor %}
       </div>
     </div>

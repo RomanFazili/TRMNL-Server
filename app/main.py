@@ -12,13 +12,12 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 
-from app.config import Settings
+from app.config import settings
 from app.navigation import Navigator, Screen
 from app.pages import build_document, build_page
 from app.render import Renderer
 
 logger = logging.getLogger("uvicorn.error")
-settings = Settings()
 navigator = Navigator(settings.night_start, settings.wake_time)
 renderer = Renderer()
 images: dict[Screen, tuple[str, bytes]] = {}
