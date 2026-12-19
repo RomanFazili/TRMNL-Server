@@ -13,11 +13,11 @@ def departure(line: str, planned: str, expected: str, status: str = "DRIVING") -
     }
 
 
-def test_departures_are_sorted_by_live_time_without_cancelled_trains():
+def test_only_real_delays_are_shown_and_cancelled_trains_are_hidden():
     passes = {
-        "1": departure("A", "08:40:00", "08:46:30"),
-        "2": departure("B", "08:43:15", "08:43:40"),
+        "1": departure("A", "08:46:00", "08:49:10"),
+        "2": departure("B", "08:43:15", "08:46:10"),
         "3": departure("C", "08:42:00", "08:42:00", status="CANCEL"),
     }
     departures = parse_departures(passes, ZoneInfo("Europe/Amsterdam"))
-    assert [(d.line, d.delay_minutes) for d in departures] == [("B", 0), ("A", 6)]
+    assert [(d.line, d.delay_minutes) for d in departures] == [("B", 0), ("A", 3)]
