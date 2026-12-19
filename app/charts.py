@@ -1,8 +1,11 @@
 """Small SVG charts that stay sharp on a four-grey e-paper screen."""
 
+from datetime import datetime, timedelta
+
 from markupsafe import Markup
 
 from app.sources.gym import HourlyBusyness
+from app.sources.sleep import Night
 from app.sources.weather import HourlyWeather
 
 BLACK, LIGHT_GREY = "#000", "#aaa"
@@ -85,4 +88,33 @@ def busyness_chart(
         parts.append(_text(center, bottom - bar_height - 6, str(hour.percent)))
         parts.append(_text(center, height - 4, f"{hour.hour:02d}"))
     parts.append(_line(0, width, bottom))
+    return _svg(width, height, parts)
+
+
+def sleep_chart(night: Night, width: int = 740, height: int = 270) -> Markup:
+    """One row per sleep stage, with its total time on the right."""
+    left, right, bottom = 70, width - 100, height - 26
+    row = bottom / 4
+    scale = (right - left) / (night.end - night.start).total_seconds()
+
+    def x(time: datetime) -> float:
+        return left + (time - night.start).total_seconds() * scale
+
+    parts = []
+    for i, name in enumerate(("Awake", "REM", "Light", "Deep")):
+        stages = [stage for stage in night.stages if stage.name == name.upper()]
+        row_bottom = row * (i + 1)
+        for stage in stages:
+            bar_width = max(x(stage.end) - x(stage.start), 2)
+            parts.append(_bar(x(stage.start), row_bottom - 8, bar_width, row - 16, BLACK))
+        minutes = sum((stage.end - stage.start).total_seconds() for stage in stages) // 60
+        parts.append(_text(0, row_bottom - row / 2 + 6, name, "start"))
+        total = f"{minutes // 60:.0f} h {minutes % 60:.0f} min"
+        parts.append(_text(width, row_bottom - row / 2 + 6, total, "end"))
+
+    parts.append(_line(left, right, bottom))
+    hour = night.start.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    while hour < night.end:
+        parts.append(_text(x(hour), height - 4, f"{hour:%H}"))
+        hour += timedelta(hours=1)
     return _svg(width, height, parts)

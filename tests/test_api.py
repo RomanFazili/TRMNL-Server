@@ -1,11 +1,12 @@
 import io
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from app import main
-from app.navigation import Navigator
+from app.navigation import Screen
 
 TOKEN = {"Access-Token": "test-token"}
 
@@ -18,7 +19,7 @@ def browser_client():
 
 @pytest.fixture
 def client(browser_client, monkeypatch):
-    navigator = Navigator(main.settings.night_start, main.settings.wake_time)
+    navigator = replace(main.navigator, screen=Screen.HOME, metro_updates_left=0)
     monkeypatch.setattr(main, "navigator", navigator)
     return browser_client
 
@@ -34,7 +35,14 @@ def test_button_and_timer_choose_the_screen(client):
     assert [name.split("-")[0] for name in names] == ["home", "metro", "gym", "home"]
 
 
-@pytest.mark.parametrize("presses", [0, 1, 2])
+def test_double_click_skips_a_screen(client):
+    headers = {**TOKEN, "Update-Source": "button", "special_function": "true"}
+    reply = client.get("/api/display", headers=headers).json()
+    assert reply["filename"].startswith("gym-")
+    assert reply["action"] == reply["special_function"] == "guest_mode"
+
+
+@pytest.mark.parametrize("presses", [0, 1, 2, 3])
 def test_images_fit_the_device(client, presses):
     reply = wake(client, "timer")
     for _ in range(presses):

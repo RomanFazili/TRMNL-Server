@@ -6,11 +6,12 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from app.charts import busyness_chart, weather_chart
+from app.charts import busyness_chart, sleep_chart, weather_chart
 from app.navigation import Screen
 from app.sources.calendar import fetch_events
 from app.sources.gym import fetch_busyness
 from app.sources.metro import fetch_departures
+from app.sources.sleep import fetch_night
 from app.sources.weather import fetch_weather
 
 templates = Environment(
@@ -47,7 +48,12 @@ async def _gym(now: datetime) -> dict:
     return {"chart": busyness_chart(await fetch_busyness(), now.hour)}
 
 
-CONTEXT = {Screen.HOME: _home, Screen.METRO: _metro, Screen.GYM: _gym}
+async def _sleep(now: datetime) -> dict:
+    night = await fetch_night()
+    return {"night": night, "chart": sleep_chart(night) if night and night.stages else None}
+
+
+CONTEXT = {Screen.HOME: _home, Screen.METRO: _metro, Screen.GYM: _gym, Screen.SLEEP: _sleep}
 
 
 async def build_page(screen: Screen, now: datetime) -> str:
