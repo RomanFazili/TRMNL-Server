@@ -1,0 +1,31 @@
+<div class="screen screen--ogv2 screen--md screen--2bit screen--density-1x">
+  <div class="view view--full">
+    <div class="layout layout--row layout--stretch-y gap--large">
+      <div class="column">
+        <div>
+          <span class="value value--large">{{ current.temperature|round|int }}°</span>
+          <span class="label">Temperature and rain, next 24 hours</span>
+        </div>
+        {{ chart }}
+      </div>
+      <div class="column">
+        {% for day, event in events %}
+        <div class="item">
+          <div class="meta"></div>
+          <div class="content">
+            <span class="label label--inverted">{{ day }}</span>
+            <span class="value value--small">{{ event.start.strftime("%H:%M") }} – {{ event.end.strftime("%H:%M") }}</span>
+            <span class="title">{{ event.title }}</span>
+          </div>
+        </div>
+        {% else %}
+        <span class="title">Nothing planned</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="title_bar">
+      <span class="title">{{ now.strftime("%A %d %B") }}</span>
+      <span class="instance">Updated {{ now.strftime("%H:%M") }}</span>
+    </div>
+  </div>
+</div>

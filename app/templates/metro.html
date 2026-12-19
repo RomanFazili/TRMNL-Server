@@ -1,0 +1,23 @@
+<div class="screen screen--ogv2 screen--md screen--1bit screen--density-1x">
+  <div class="view view--full">
+    <div class="layout layout--col layout--stretch-x gap--small">
+      {% for departure in departures %}
+      <div class="departure">
+        <span class="value value--large">{{ departure.expected.strftime("%H:%M") }}</span>
+        <span class="value value--small">{{ departure.line }} {{ departure.destination }}</span>
+        {% if departure.delay_minutes %}
+        <span class="label label--inverted">+{{ departure.delay_minutes }} min</span>
+        {% else %}
+        <span class="label">On time</span>
+        {% endif %}
+      </div>
+      {% else %}
+      <span class="title">No departures found</span>
+      {% endfor %}
+    </div>
+    <div class="title_bar">
+      <span class="title">Metro</span>
+      <span class="instance">Updated {{ now.strftime("%H:%M") }}</span>
+    </div>
+  </div>
+</div>

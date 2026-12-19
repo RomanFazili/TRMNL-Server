@@ -1,0 +1,60 @@
+"""Fetches the data for a screen and turns it into HTML."""
+
+import asyncio
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from app.charts import busyness_chart, weather_chart
+from app.navigation import Screen
+from app.sources.calendar import fetch_events
+from app.sources.gym import fetch_busyness
+from app.sources.metro import fetch_departures
+from app.sources.weather import fetch_weather
+
+templates = Environment(
+    loader=FileSystemLoader(Path(__file__).parent / "templates"),
+    autoescape=select_autoescape(),
+    trim_blocks=True,
+    lstrip_blocks=True,
+)
+
+
+def day_label(day: date, today: date) -> str:
+    if day == today:
+        return "Today"
+    if day == today + timedelta(days=1):
+        return "Tomorrow"
+    return f"{day:%a} {day.day} {day:%b}"
+
+
+async def _home(now: datetime) -> dict:
+    forecast, events = await asyncio.gather(fetch_weather(now), fetch_events(now))
+    return {
+        "current": forecast[0],
+        "chart": weather_chart(forecast),
+        "events": [(day_label(event.start.date(), now.date()), event) for event in events],
+    }
+
+
+async def _metro(now: datetime) -> dict:
+    return {"departures": await fetch_departures(now)}
+
+
+async def _gym(now: datetime) -> dict:
+    return {"chart": busyness_chart(await fetch_busyness(), now.hour)}
+
+
+CONTEXT = {Screen.HOME: _home, Screen.METRO: _metro, Screen.GYM: _gym}
+
+
+async def build_page(screen: Screen, now: datetime) -> str:
+    """HTML for one screen, without the surrounding document."""
+    context = await CONTEXT[screen](now)
+    return templates.get_template(f"{screen}.html").render(now=now, **context)
+
+
+def build_document(body: str = "") -> str:
+    """A full HTML document that loads TRMNL Framework around the given screen."""
+    return templates.get_template("document.html").render(body=body)

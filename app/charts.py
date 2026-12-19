@@ -1,0 +1,88 @@
+"""Small SVG charts that stay sharp on a four-grey e-paper screen."""
+
+from markupsafe import Markup
+
+from app.sources.gym import HourlyBusyness
+from app.sources.weather import HourlyWeather
+
+BLACK, LIGHT_GREY = "#000", "#aaa"
+
+
+def _text(x: float, y: float, text: str, anchor: str = "middle") -> str:
+    return f'<text x="{x:.0f}" y="{y:.0f}" text-anchor="{anchor}">{text}</text>'
+
+
+def _bar(x: float, bottom: float, width: float, height: float, fill: str) -> str:
+    return (
+        f'<rect x="{x:.0f}" y="{bottom - height:.0f}" width="{width:.0f}" '
+        f'height="{height:.0f}" fill="{fill}"/>'
+    )
+
+
+def _line(x1: float, x2: float, y: float) -> str:
+    return f'<path d="M{x1:.0f} {y:.0f}H{x2:.0f}" stroke="{BLACK}" stroke-width="2"/>'
+
+
+def _svg(width: int, height: int, parts: list[str]) -> Markup:
+    return Markup(
+        f'<svg class="chart" width="{width}" height="{height}" shape-rendering="crispEdges">'
+        f"{''.join(parts)}</svg>"
+    )
+
+
+def weather_chart(forecast: list[HourlyWeather], width: int = 360, height: int = 270) -> Markup:
+    """Temperature line above rain bars, sharing one time axis."""
+    line_top, line_bottom = 28, 130
+    rain_top, rain_bottom = 172, height - 24
+    slot = width / len(forecast)
+
+    temperatures = [hour.temperature for hour in forecast]
+    low, high = min(temperatures), max(temperatures)
+    scale = (line_bottom - line_top) / max(high - low, 1)
+    points = [
+        (slot * (i + 0.5), line_bottom - (temperature - low) * scale)
+        for i, temperature in enumerate(temperatures)
+    ]
+    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    parts = [
+        f'<polyline points="{path}" fill="none" stroke="{BLACK}" stroke-width="4" '
+        'stroke-linejoin="round" shape-rendering="geometricPrecision"/>'
+    ]
+    for value, offset in ((high, -10), (low, 24)):
+        x, y = points[temperatures.index(value)]
+        parts.append(_text(min(max(x, 16), width - 16), y + offset, f"{value:.0f}°"))
+
+    # At least 2 mm tall, so that a light drizzle does not look like a downpour.
+    rain_scale = (rain_bottom - rain_top) / max(2, *(hour.rain_mm for hour in forecast))
+    for i, hour in enumerate(forecast):
+        if hour.rain_mm:
+            parts.append(
+                _bar(slot * i + 2, rain_bottom, slot - 4, hour.rain_mm * rain_scale, BLACK)
+            )
+        if hour.time.hour % 4 == 0 and 0 < i < len(forecast) - 1:
+            parts.append(_text(slot * (i + 0.5), height - 4, f"{hour.time:%H}"))
+    wettest = max(forecast, key=lambda hour: hour.rain_mm)
+    if wettest.rain_mm:
+        x = slot * (forecast.index(wettest) + 0.5)
+        y = rain_bottom - wettest.rain_mm * rain_scale - 6
+        parts.append(_text(min(max(x, 28), width - 28), y, f"{wettest.rain_mm:.1f} mm"))
+    parts.append(_line(0, width, rain_bottom))
+    return _svg(width, height, parts)
+
+
+def busyness_chart(
+    hours: list[HourlyBusyness], current_hour: int, width: int = 740, height: int = 330
+) -> Markup:
+    """One bar per hour, with the current hour in black."""
+    top, bottom = 24, height - 26
+    slot = width / len(hours)
+    parts = []
+    for i, hour in enumerate(hours):
+        bar_height = hour.percent / 100 * (bottom - top)
+        center = slot * (i + 0.5)
+        fill = BLACK if hour.hour == current_hour else LIGHT_GREY
+        parts.append(_bar(slot * i + 4, bottom, slot - 8, bar_height, fill))
+        parts.append(_text(center, bottom - bar_height - 6, str(hour.percent)))
+        parts.append(_text(center, height - 4, f"{hour.hour:02d}"))
+    parts.append(_line(0, width, bottom))
+    return _svg(width, height, parts)

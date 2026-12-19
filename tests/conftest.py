@@ -1,0 +1,11 @@
+import os
+
+os.environ.update(
+    BASE_URL="http://test",
+    DEVICE_TOKEN="test-token",
+    DEVICE_ID="AA:BB:CC:DD:EE:FF",
+    TIMEZONE="Europe/Amsterdam",
+    NIGHT_START="23:00",
+    WAKE_TIME="06:45",
+    PREVIEW="false",
+)
