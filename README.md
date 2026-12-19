@@ -7,8 +7,9 @@ hosted service, so that the button and the timer can show different screens.
 |---|---|---|
 | ![Home](docs/home.png) | ![Metro](docs/metro.png) | ![Gym](docs/gym.png) |
 
-The calendar reads an iCal link from `CALENDAR_URL`. Weather, metro and gym still return
-dummy data. Replace it per source in `app/sources/`.
+The calendar reads an iCal link from `CALENDAR_URL`. Metro shows live
+departures from [OVapi](https://github.com/skywave/KV78Turbo-OVAPI/wiki) for the platform in
+`METRO_STOP_CODE`. Weather and gym still return dummy data. Replace it per source in `app/sources/`.
 
 ## How it works
 
