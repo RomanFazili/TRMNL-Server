@@ -7,6 +7,9 @@ from datetime import datetime, tzinfo
 from app.config import settings
 from app.sources.http import download
 
+# OVapi often adds a minute or two to a train and removes it again shortly after.
+MIN_DELAY_MINUTES = 3
+
 
 @dataclass
 class Departure:
@@ -17,7 +20,9 @@ class Departure:
 
     @property
     def delay_minutes(self) -> int:
-        return int((self.expected - self.planned).total_seconds() // 60)
+        """The delay, or 0 if it is too small to be trusted."""
+        minutes = int((self.expected - self.planned).total_seconds() // 60)
+        return minutes if minutes >= MIN_DELAY_MINUTES else 0
 
 
 async def fetch_departures(now: datetime, limit: int = 5) -> list[Departure] | None:
@@ -40,4 +45,4 @@ def parse_departures(passes: dict[str, dict], timezone: tzinfo) -> list[Departur
         for item in passes.values()
         if item["TripStopStatus"] not in ("CANCEL", "PASSED")
     ]
-    return sorted(departures, key=lambda departure: departure.expected)
+    return sorted(departures, key=lambda departure: departure.planned)

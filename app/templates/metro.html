@@ -3,10 +3,10 @@
     <div class="layout layout--col layout--stretch-x gap--small">
       {% for departure in departures or [] %}
       <div class="departure">
-        <span class="value value--large">{{ departure.expected.strftime("%H:%M") }}</span>
+        <span class="value value--large">{{ departure.planned.strftime("%H:%M") }}</span>
         <span class="value value--small">{{ departure.line }} {{ departure.destination }}</span>
-        {% if departure.delay_minutes > 0 %}
-        <span class="label label--inverted">+{{ departure.delay_minutes }} min</span>
+        {% if departure.delay_minutes %}
+        <span class="label label--inverted">+{{ departure.delay_minutes }} min, expected {{ departure.expected.strftime("%H:%M") }}</span>
         {% else %}
         <span class="label">On time</span>
         {% endif %}
