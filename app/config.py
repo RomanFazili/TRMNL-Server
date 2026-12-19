@@ -15,8 +15,12 @@ class Settings(BaseSettings):
     calendar_url: str
     metro_stop_code: str
     timezone: ZoneInfo = ZoneInfo("Europe/Amsterdam")
+    home_refresh_minutes: int = 30
     night_start: time = time(23, 0)
     wake_time: time = time(6, 45)
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_refresh_token: str = ""
     preview: bool = False
 
 

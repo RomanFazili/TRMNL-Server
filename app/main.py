@@ -6,7 +6,7 @@ import logging
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
@@ -18,7 +18,9 @@ from app.pages import build_document, build_page
 from app.render import Renderer
 
 logger = logging.getLogger("uvicorn.error")
-navigator = Navigator(settings.night_start, settings.wake_time)
+navigator = Navigator(
+    timedelta(minutes=settings.home_refresh_minutes), settings.night_start, settings.wake_time
+)
 renderer = Renderer()
 images: dict[Screen, tuple[str, bytes]] = {}
 
@@ -71,13 +73,17 @@ async def setup(id: Annotated[str, Header()] = "") -> dict:
 
 
 @app.get("/api/display", dependencies=[Depends(require_device)])
-async def display(update_source: Annotated[str, Header()] = "") -> dict:
-    """Called on every wake. The Update-Source header tells a press from a timer."""
+async def display(
+    update_source: Annotated[str, Header()] = "",
+    special_function: Annotated[str, Header(convert_underscores=False)] = "",
+) -> dict:
+    """Called on every wake. The headers tell a click, a double-click and a timer apart."""
     now = datetime.now(settings.timezone)
-    screen = navigator.advance(pressed=update_source == "button")
+    clicks = 2 if special_function else int(update_source == "button")
+    screen = navigator.advance(clicks)
     filename = await update_image(screen, now)
     sleep = navigator.sleep_seconds(now)
-    logger.info("wake=%s screen=%s sleep=%ds", update_source or "unknown", screen, sleep)
+    logger.info("clicks=%d screen=%s sleep=%ds", clicks, screen, sleep)
     return {
         "status": 0,
         "image_url": f"{settings.base_url}/images/{filename}.png",
@@ -86,7 +92,9 @@ async def display(update_source: Annotated[str, Header()] = "") -> dict:
         "reset_firmware": False,
         "update_firmware": False,
         "firmware_url": None,
-        "special_function": "none",
+        # Makes a double-click ask for an image too, and lets us choose which one.
+        "special_function": "guest_mode",
+        "action": "guest_mode",
     }
 
 

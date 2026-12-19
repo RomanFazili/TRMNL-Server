@@ -1,0 +1,19 @@
+<div class="screen screen--ogv2 screen--md screen--2bit screen--density-1x">
+  <div class="view view--full">
+    <div class="layout layout--col">
+      {% if night %}
+      <div>
+        <span class="value value--large">{{ night.minutes_asleep // 60 }} h {{ night.minutes_asleep % 60 }} min</span>
+        <span class="label">Asleep, in bed {{ night.start.strftime("%H:%M") }} – {{ night.end.strftime("%H:%M") }}</span>
+      </div>
+      {{ chart or "" }}
+      {% else %}
+      <span class="title">No sleep data</span>
+      {% endif %}
+    </div>
+    <div class="title_bar">
+      <span class="title">Sleep{% if night %}, {{ night.end.strftime("%A %d %B") }}{% endif %}</span>
+      <span class="instance">Updated {{ now.strftime("%H:%M") }}</span>
+    </div>
+  </div>
+</div>
