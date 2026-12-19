@@ -8,4 +8,5 @@ os.environ.update(
     NIGHT_START="23:00",
     WAKE_TIME="06:45",
     PREVIEW="false",
+    CALENDAR_URL="http://127.0.0.1:9/calendar.ics",
 )

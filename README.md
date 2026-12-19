@@ -7,7 +7,8 @@ hosted service, so that the button and the timer can show different screens.
 |---|---|---|
 | ![Home](docs/home.png) | ![Metro](docs/metro.png) | ![Gym](docs/gym.png) |
 
-**All data is currently dummy data.** Replace it per source in `app/sources/`.
+The calendar reads an iCal link from `CALENDAR_URL`. Weather, metro and gym still return
+dummy data. Replace it per source in `app/sources/`.
 
 ## How it works
 
