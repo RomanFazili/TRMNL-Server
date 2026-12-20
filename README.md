@@ -37,6 +37,7 @@ app/navigation.py   which screen to show, and for how long
 app/pages.py        data + template = HTML
 app/charts.py       SVG charts
 app/icons.py        weather icons
+app/dutch.py        Dutch words for the Home screen
 app/render.py       HTML to PNG
 app/sources/        weather, calendar, metro, gym, sleep
 ```

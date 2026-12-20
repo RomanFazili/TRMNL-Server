@@ -7,6 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.charts import busyness_chart, sleep_chart, weather_chart
+from app.dutch import dutch
 from app.icons import weather_icon, weather_name
 from app.navigation import Screen
 from app.sources.calendar import fetch_events
@@ -21,15 +22,16 @@ templates = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+templates.filters["dutch"] = dutch
 templates.globals.update(weather_icon=weather_icon, weather_name=weather_name)
 
 
 def day_label(day: date, today: date) -> str:
     if day <= today:  # Earlier days are events that are still going on.
-        return "Today"
+        return dutch("Today")
     if day == today + timedelta(days=1):
-        return "Tomorrow"
-    return f"{day:%a} {day.day} {day:%b}"
+        return dutch("Tomorrow")
+    return dutch(f"{day:%A} {day.day} {day:%B}")
 
 
 async def _home(now: datetime) -> dict:

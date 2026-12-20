@@ -5,6 +5,7 @@ from math import ceil, floor
 
 from markupsafe import Markup
 
+from app.dutch import dutch
 from app.sources.gym import HourlyBusyness
 from app.sources.sleep import Night
 from app.sources.weather import HourlyWeather
@@ -88,13 +89,13 @@ def weather_chart(hours: list[HourlyWeather], width: int = 430, height: int = 26
             bar_height = max(rain_height(hour.rain_mm) * level_height, 3)
             parts.append(_bar(x(i) - slot / 2 + 2, bottom, slot - 4, bar_height, LIGHT_GREY))
         if hour.time.hour % 4 == 0 and 0 < i < len(hours) - 1:
-            label = f"{hour.time:%a}" if hour.time.hour == 0 else f"{hour.time:%H}"
+            label = dutch(f"{hour.time:%A}")[:2] if hour.time.hour == 0 else f"{hour.time:%H}"
             parts.append(_text(x(i), height - 4, label))
 
     if any(hour.rain_mm for hour in hours):
         for i, (name, _) in enumerate(RAIN_LEVELS):
             level_bottom = bottom - i * level_height
-            parts.append(_text(0, level_bottom - level_height / 2 + 6, name, "start"))
+            parts.append(_text(0, level_bottom - level_height / 2 + 6, dutch(name), "start"))
             if i:
                 parts.append(_dotted_line(left, width, level_bottom))
     else:
