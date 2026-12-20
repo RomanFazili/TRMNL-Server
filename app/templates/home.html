@@ -7,17 +7,17 @@
           {{ weather_icon(weather.code, 84, weather.night) }}
           <div>
             <span class="value value--large">{{ weather.temperature|round|int }}°</span>
-            <span class="label">{{ weather_name(weather.code) }}</span>
+            <span class="label">{{ weather_name(weather.code)|dutch }}</span>
           </div>
           {{ weather_icon(weather.tomorrow_code, 52) }}
           <div>
-            <span class="label">Tomorrow</span>
+            <span class="label">{{ "Tomorrow"|dutch }}</span>
             <span class="value value--small">{{ weather.tomorrow_high|round|int }}° / {{ weather.tomorrow_low|round|int }}°</span>
           </div>
         </div>
         {{ chart }}
         {% else %}
-        <span class="title">Weather unavailable</span>
+        <span class="title">{{ "Weather unavailable"|dutch }}</span>
         {% endif %}
       </div>
       <div class="column">
@@ -27,18 +27,18 @@
           <div class="content">
             <span class="label label--inverted">{{ day }}</span>
             <span class="value value--small">
-              {%- if event.all_day %}All day{% else %}{{ event.start.strftime("%H:%M") }} – {{ event.end.strftime("%H:%M") }}{% endif -%}
+              {%- if event.all_day %}{{ "All day"|dutch }}{% else %}{{ event.start.strftime("%H:%M") }} – {{ event.end.strftime("%H:%M") }}{% endif -%}
             </span>
             <span class="title" data-clamp="1">{{ event.title }}</span>
           </div>
         </div>
         {% else %}
-        <span class="title">{{ "Nothing planned" if calendar_available else "Calendar unavailable" }}</span>
+        <span class="title">{{ ("Nothing planned" if calendar_available else "Calendar unavailable")|dutch }}</span>
         {% endfor %}
       </div>
     </div>
     <div class="title_bar">
-      <span class="title">{{ now.strftime("%A %d %B") }}</span>
+      <span class="title">{{ now.strftime("%A %d %B")|dutch }}</span>
       <span class="instance">Updated {{ now.strftime("%H:%M") }}</span>
     </div>
   </div>
