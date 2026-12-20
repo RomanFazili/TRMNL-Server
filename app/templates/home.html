@@ -1,11 +1,19 @@
 <div class="screen screen--ogv2 screen--md screen--2bit screen--density-1x">
   <div class="view view--full">
     <div class="layout layout--row layout--stretch-y gap--large">
-      <div class="column">
-        {% if current %}
-        <div>
-          <span class="value value--large">{{ current.temperature|round|int }}°</span>
-          <span class="label">Temperature and rain, next 24 hours</span>
+      <div class="column column--wide">
+        {% if weather %}
+        <div class="weather">
+          {{ weather_icon(weather.code, 84, weather.night) }}
+          <div>
+            <span class="value value--large">{{ weather.temperature|round|int }}°</span>
+            <span class="label">{{ weather_name(weather.code) }}</span>
+          </div>
+          {{ weather_icon(weather.tomorrow_code, 52) }}
+          <div>
+            <span class="label">Tomorrow</span>
+            <span class="value value--small">{{ weather.tomorrow_high|round|int }}° / {{ weather.tomorrow_low|round|int }}°</span>
+          </div>
         </div>
         {{ chart }}
         {% else %}

@@ -7,9 +7,12 @@
     <style>
       body { margin: 0; }
       .chart { display: block; }
-      .chart text { font: 16px TRMNL16; }
+      .chart text { font: 16px TRMNL16; stroke: white; stroke-width: 5px; paint-order: stroke; }
       .departure { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; }
-      .column { display: flex; flex-direction: column; gap: 14px; width: 360px; }
+      .column { display: flex; flex-direction: column; gap: 14px; width: 290px; }
+      .column--wide { width: 430px; }
+      .weather { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; }
+      .weather > div { display: flex; flex-direction: column; }
     </style>
   </head>
   <body class="environment trmnl">{{ body|safe }}</body>

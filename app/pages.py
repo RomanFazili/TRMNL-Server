@@ -7,6 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.charts import busyness_chart, sleep_chart, weather_chart
+from app.icons import weather_icon, weather_name
 from app.navigation import Screen
 from app.sources.calendar import fetch_events
 from app.sources.gym import fetch_busyness
@@ -20,6 +21,7 @@ templates = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+templates.globals.update(weather_icon=weather_icon, weather_name=weather_name)
 
 
 def day_label(day: date, today: date) -> str:
@@ -31,10 +33,10 @@ def day_label(day: date, today: date) -> str:
 
 
 async def _home(now: datetime) -> dict:
-    forecast, events = await asyncio.gather(fetch_weather(), fetch_events(now))
+    weather, events = await asyncio.gather(fetch_weather(), fetch_events(now))
     return {
-        "current": forecast[0] if forecast else None,
-        "chart": weather_chart(forecast) if forecast else None,
+        "weather": weather,
+        "chart": weather_chart(weather.hours) if weather else None,
         "calendar_available": events is not None,
         "events": [(day_label(event.start.date(), now.date()), event) for event in events or []],
     }
