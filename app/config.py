@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     device_id: str
     calendar_url: str
     metro_stop_code: str
+    latitude: float = 52.37
+    longitude: float = 4.89
     timezone: ZoneInfo = ZoneInfo("Europe/Amsterdam")
     home_refresh_minutes: int = 30
     night_start: time = time(23, 0)

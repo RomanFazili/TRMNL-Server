@@ -13,7 +13,9 @@ hosted service, so that the button and the timer can show different screens.
 
 The calendar reads an iCal link from `CALENDAR_URL`. Metro shows live
 departures from [OVapi](https://github.com/skywave/KV78Turbo-OVAPI/wiki) for the platform in
-`METRO_STOP_CODE`. Sleep shows your last night from a Fitbit, if you connect it. Weather and gym still return dummy data. Replace it per source in `app/sources/`.
+`METRO_STOP_CODE`. Sleep shows your last night from a Fitbit, if you connect it.
+The weather for `LATITUDE` and `LONGITUDE` comes from [Open-Meteo](https://open-meteo.com) (CC BY 4.0,
+free for non-commercial use). Gym still returns dummy data, in `app/sources/gym.py`.
 
 ## How it works
 

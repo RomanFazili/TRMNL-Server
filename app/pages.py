@@ -31,10 +31,10 @@ def day_label(day: date, today: date) -> str:
 
 
 async def _home(now: datetime) -> dict:
-    forecast, events = await asyncio.gather(fetch_weather(now), fetch_events(now))
+    forecast, events = await asyncio.gather(fetch_weather(), fetch_events(now))
     return {
-        "current": forecast[0],
-        "chart": weather_chart(forecast),
+        "current": forecast[0] if forecast else None,
+        "chart": weather_chart(forecast) if forecast else None,
         "calendar_available": events is not None,
         "events": [(day_label(event.start.date(), now.date()), event) for event in events or []],
     }
