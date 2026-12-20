@@ -1,8 +1,18 @@
-from dataclasses import dataclass
-from datetime import datetime, timedelta
+"""Hourly forecast from Open-Meteo."""
 
-TEMPERATURES = [4, 4, 3, 3, 3, 4, 5, 6, 7, 9, 10, 11, 12, 12, 11, 10, 9, 8, 7, 6, 6, 5, 5, 4]
-RAIN = [0] * 6 + [0.2, 0.6, 1.4, 2.1, 1.2, 0.4] + [0] * 4 + [0.3, 0.9, 1.6, 0.8, 0.2] + [0] * 3
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from app.config import settings
+from app.sources.http import download
+
+# One hour extra, because each rain value covers the hour before its timestamp.
+FORECAST_URL = (
+    "https://api.open-meteo.com/v1/forecast?latitude={}&longitude={}"
+    "&hourly=temperature_2m,precipitation&forecast_hours=25&timeformat=unixtime"
+)
 
 
 @dataclass
@@ -12,8 +22,18 @@ class HourlyWeather:
     rain_mm: float
 
 
-async def fetch_weather(now: datetime) -> list[HourlyWeather]:
+async def fetch_weather() -> list[HourlyWeather] | None:
     """Forecast for the next 24 hours, starting at the current hour."""
-    start = now.replace(minute=0, second=0, microsecond=0)
-    hours = [start + timedelta(hours=i) for i in range(24)]
-    return [HourlyWeather(t, TEMPERATURES[t.hour], RAIN[t.hour]) for t in hours]
+    data = await download(FORECAST_URL.format(settings.latitude, settings.longitude))
+    return parse_forecast(json.loads(data), settings.timezone) if data else None
+
+
+def parse_forecast(data: dict, timezone: ZoneInfo) -> list[HourlyWeather]:
+    hourly = data["hourly"]
+    rain_in_hour = hourly["precipitation"][1:]
+    return [
+        HourlyWeather(datetime.fromtimestamp(timestamp, timezone), temperature, rain)
+        for timestamp, temperature, rain in zip(
+            hourly["time"], hourly["temperature_2m"], rain_in_hour, strict=False
+        )
+    ]

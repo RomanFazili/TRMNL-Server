@@ -10,6 +10,9 @@ from app.sources.weather import HourlyWeather
 
 BLACK, LIGHT_GREY = "#000", "#aaa"
 
+# Upper limit of each rain level, in mm per hour. Heavier rain fills the chart.
+RAIN_LEVELS = (("Light", 1), ("Medium", 4), ("Heavy", 8))
+
 
 def _text(x: float, y: float, text: str, anchor: str = "middle") -> str:
     return f'<text x="{x:.0f}" y="{y:.0f}" text-anchor="{anchor}">{text}</text>'
@@ -26,6 +29,13 @@ def _line(x1: float, x2: float, y: float) -> str:
     return f'<path d="M{x1:.0f} {y:.0f}H{x2:.0f}" stroke="{BLACK}" stroke-width="2"/>'
 
 
+def _dotted_line(x1: float, x2: float, y: float) -> str:
+    return (
+        f'<path d="M{x1:.0f} {y:.0f}H{x2:.0f}" stroke="{BLACK}" stroke-width="2" '
+        'stroke-dasharray="2 6"/>'
+    )
+
+
 def _svg(width: int, height: int, parts: list[str]) -> Markup:
     return Markup(
         f'<svg class="chart" width="{width}" height="{height}" shape-rendering="crispEdges">'
@@ -33,17 +43,28 @@ def _svg(width: int, height: int, parts: list[str]) -> Markup:
     )
 
 
+def rain_height(rain_mm: float) -> float:
+    """Height in rain levels, which are drawn equally tall: 1.5 is halfway through Medium."""
+    lower = 0
+    for i, (_, upper) in enumerate(RAIN_LEVELS):
+        if rain_mm <= upper:
+            return i + (rain_mm - lower) / (upper - lower)
+        lower = upper
+    return len(RAIN_LEVELS)
+
+
 def weather_chart(forecast: list[HourlyWeather], width: int = 360, height: int = 270) -> Markup:
     """Temperature line above rain bars, sharing one time axis."""
     line_top, line_bottom = 28, 130
     rain_top, rain_bottom = 172, height - 24
-    slot = width / len(forecast)
+    left = 64  # Space for the names of the rain levels.
+    slot = (width - left) / len(forecast)
 
     temperatures = [hour.temperature for hour in forecast]
     low, high = min(temperatures), max(temperatures)
     scale = (line_bottom - line_top) / max(high - low, 1)
     points = [
-        (slot * (i + 0.5), line_bottom - (temperature - low) * scale)
+        (left + slot * (i + 0.5), line_bottom - (temperature - low) * scale)
         for i, temperature in enumerate(temperatures)
     ]
     path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
@@ -53,23 +74,22 @@ def weather_chart(forecast: list[HourlyWeather], width: int = 360, height: int =
     ]
     for value, offset in ((high, -10), (low, 24)):
         x, y = points[temperatures.index(value)]
-        parts.append(_text(min(max(x, 16), width - 16), y + offset, f"{value:.0f}°"))
+        parts.append(_text(min(max(x, left + 16), width - 16), y + offset, f"{value:.0f}°"))
 
-    # At least 2 mm tall, so that a light drizzle does not look like a downpour.
-    rain_scale = (rain_bottom - rain_top) / max(2, *(hour.rain_mm for hour in forecast))
+    level_height = (rain_bottom - rain_top) / len(RAIN_LEVELS)
+    for i, (name, _) in enumerate(RAIN_LEVELS):
+        level_bottom = rain_bottom - i * level_height
+        parts.append(_text(0, level_bottom - level_height / 2 + 6, name, "start"))
+        if i:
+            parts.append(_dotted_line(left, width, level_bottom))
     for i, hour in enumerate(forecast):
+        x = left + slot * i
         if hour.rain_mm:
-            parts.append(
-                _bar(slot * i + 2, rain_bottom, slot - 4, hour.rain_mm * rain_scale, BLACK)
-            )
+            bar_height = max(rain_height(hour.rain_mm) * level_height, 3)
+            parts.append(_bar(x + 2, rain_bottom, slot - 4, bar_height, BLACK))
         if hour.time.hour % 4 == 0 and 0 < i < len(forecast) - 1:
-            parts.append(_text(slot * (i + 0.5), height - 4, f"{hour.time:%H}"))
-    wettest = max(forecast, key=lambda hour: hour.rain_mm)
-    if wettest.rain_mm:
-        x = slot * (forecast.index(wettest) + 0.5)
-        y = rain_bottom - wettest.rain_mm * rain_scale - 6
-        parts.append(_text(min(max(x, 28), width - 28), y, f"{wettest.rain_mm:.1f} mm"))
-    parts.append(_line(0, width, rain_bottom))
+            parts.append(_text(x + slot / 2, height - 4, f"{hour.time:%H}"))
+    parts.append(_line(left, width, rain_bottom))
     return _svg(width, height, parts)
 
 

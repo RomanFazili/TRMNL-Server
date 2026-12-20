@@ -7,6 +7,8 @@ os.environ.update(
     TIMEZONE="Europe/Amsterdam",
     NIGHT_START="23:00",
     WAKE_TIME="06:45",
+    LATITUDE="52.37",
+    LONGITUDE="4.89",
     HOME_REFRESH_MINUTES="30",
     GOOGLE_REFRESH_TOKEN="",
     PREVIEW="false",

@@ -2,11 +2,15 @@
   <div class="view view--full">
     <div class="layout layout--row layout--stretch-y gap--large">
       <div class="column">
+        {% if current %}
         <div>
           <span class="value value--large">{{ current.temperature|round|int }}°</span>
           <span class="label">Temperature and rain, next 24 hours</span>
         </div>
         {{ chart }}
+        {% else %}
+        <span class="title">Weather unavailable</span>
+        {% endif %}
       </div>
       <div class="column">
         {% for day, event in events %}
