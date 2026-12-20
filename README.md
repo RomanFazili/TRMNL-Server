@@ -36,6 +36,7 @@ app/main.py         endpoints for the device
 app/navigation.py   which screen to show, and for how long
 app/pages.py        data + template = HTML
 app/charts.py       SVG charts
+app/icons.py        weather icons
 app/render.py       HTML to PNG
 app/sources/        weather, calendar, metro, gym, sleep
 ```

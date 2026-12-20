@@ -1,6 +1,7 @@
 """Small SVG charts that stay sharp on a four-grey e-paper screen."""
 
 from datetime import datetime, timedelta
+from math import ceil, floor
 
 from markupsafe import Markup
 
@@ -53,43 +54,63 @@ def rain_height(rain_mm: float) -> float:
     return len(RAIN_LEVELS)
 
 
-def weather_chart(forecast: list[HourlyWeather], width: int = 360, height: int = 270) -> Markup:
-    """Temperature line above rain bars, sharing one time axis."""
-    line_top, line_bottom = 28, 130
-    rain_top, rain_bottom = 172, height - 24
-    left = 64  # Space for the names of the rain levels.
-    slot = (width - left) / len(forecast)
+def temperature_levels(low: float, high: float) -> list[int]:
+    """Up to three round temperatures between the lowest and the highest."""
+    for step in (1, 2, 5, 10, 20):
+        levels = [t for t in range(ceil(low), floor(high) + 1) if t % step == 0]
+        if len(levels) <= 3:
+            break
+    return levels
 
-    temperatures = [hour.temperature for hour in forecast]
+
+def weather_chart(hours: list[HourlyWeather], width: int = 430, height: int = 262) -> Markup:
+    """Temperature line over rain bars.
+
+    The dotted lines mark the rain levels, or temperatures if it stays dry.
+    """
+    left, top, bottom = 64, 14, height - 24
+    line_top, line_bottom = top + 22, bottom - 34
+    slot = (width - left) / len(hours)
+    level_height = (bottom - top) / len(RAIN_LEVELS)
+
+    temperatures = [hour.temperature for hour in hours]
     low, high = min(temperatures), max(temperatures)
-    scale = (line_bottom - line_top) / max(high - low, 1)
-    points = [
-        (left + slot * (i + 0.5), line_bottom - (temperature - low) * scale)
-        for i, temperature in enumerate(temperatures)
-    ]
-    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
-    parts = [
-        f'<polyline points="{path}" fill="none" stroke="{BLACK}" stroke-width="4" '
-        'stroke-linejoin="round" shape-rendering="geometricPrecision"/>'
-    ]
-    for value, offset in ((high, -10), (low, 24)):
-        x, y = points[temperatures.index(value)]
-        parts.append(_text(min(max(x, left + 16), width - 16), y + offset, f"{value:.0f}°"))
 
-    level_height = (rain_bottom - rain_top) / len(RAIN_LEVELS)
-    for i, (name, _) in enumerate(RAIN_LEVELS):
-        level_bottom = rain_bottom - i * level_height
-        parts.append(_text(0, level_bottom - level_height / 2 + 6, name, "start"))
-        if i:
-            parts.append(_dotted_line(left, width, level_bottom))
-    for i, hour in enumerate(forecast):
-        x = left + slot * i
+    def x(hour: int) -> float:
+        return left + slot * (hour + 0.5)
+
+    def y(temperature: float) -> float:
+        return line_bottom - (temperature - low) * (line_bottom - line_top) / max(high - low, 1)
+
+    parts = []
+    for i, hour in enumerate(hours):
         if hour.rain_mm:
             bar_height = max(rain_height(hour.rain_mm) * level_height, 3)
-            parts.append(_bar(x + 2, rain_bottom, slot - 4, bar_height, BLACK))
-        if hour.time.hour % 4 == 0 and 0 < i < len(forecast) - 1:
-            parts.append(_text(x + slot / 2, height - 4, f"{hour.time:%H}"))
-    parts.append(_line(left, width, rain_bottom))
+            parts.append(_bar(x(i) - slot / 2 + 2, bottom, slot - 4, bar_height, LIGHT_GREY))
+        if hour.time.hour % 4 == 0 and 0 < i < len(hours) - 1:
+            label = f"{hour.time:%a}" if hour.time.hour == 0 else f"{hour.time:%H}"
+            parts.append(_text(x(i), height - 4, label))
+
+    if any(hour.rain_mm for hour in hours):
+        for i, (name, _) in enumerate(RAIN_LEVELS):
+            level_bottom = bottom - i * level_height
+            parts.append(_text(0, level_bottom - level_height / 2 + 6, name, "start"))
+            if i:
+                parts.append(_dotted_line(left, width, level_bottom))
+    else:
+        for level in temperature_levels(low, high):
+            parts.append(_text(left - 12, y(level) + 6, f"{level}°", "end"))
+            parts.append(_dotted_line(left, width, y(level)))
+
+    path = " ".join(f"{x(i):.1f},{y(t):.1f}" for i, t in enumerate(temperatures))
+    parts.append(
+        f'<polyline points="{path}" fill="none" stroke="{BLACK}" stroke-width="4" '
+        'stroke-linejoin="round" shape-rendering="geometricPrecision"/>'
+    )
+    for value, offset in ((high, -10), (low, 24)):
+        label_x = min(max(x(temperatures.index(value)), left + 16), width - 16)
+        parts.append(_text(label_x, y(value) + offset, f"{value:.0f}°"))
+    parts.append(_line(left, width, bottom))
     return _svg(width, height, parts)
 
 
