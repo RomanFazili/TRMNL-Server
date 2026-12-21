@@ -1,4 +1,5 @@
 from datetime import time
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,6 +24,7 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
     google_refresh_token: str = ""
+    railway_volume_mount_path: Path = Path()  # Set by Railway if the service has a volume.
     preview: bool = False
 
 

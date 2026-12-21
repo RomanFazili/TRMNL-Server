@@ -1,4 +1,4 @@
-"""The three endpoints a TRMNL device talks to, plus the images it downloads."""
+"""The endpoints for the TRMNL device and for the battery levels from the laptop."""
 
 import hashlib
 import hmac
@@ -16,6 +16,7 @@ from app.config import settings
 from app.navigation import Navigator, Screen
 from app.pages import build_document, build_page
 from app.render import Renderer
+from app.sources.battery import Levels, save_level
 
 logger = logging.getLogger("uvicorn.error")
 navigator = Navigator(
@@ -104,6 +105,14 @@ async def image(filename: str) -> Response:
         if name == filename:
             return Response(png, media_type="image/png")
     raise HTTPException(404)
+
+
+@app.post("/api/battery", dependencies=[Depends(require_device)], status_code=204)
+async def battery(levels: Levels) -> None:
+    """Battery levels from the script in laptop/. They are kept as a history."""
+    now = datetime.now(settings.timezone)
+    for name, level in levels.model_dump(exclude_none=True).items():
+        save_level(name, level, now)
 
 
 @app.post("/api/log", dependencies=[Depends(require_device)], status_code=204)

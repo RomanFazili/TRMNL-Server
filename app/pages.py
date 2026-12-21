@@ -10,6 +10,8 @@ from app.charts import busyness_chart, sleep_chart, weather_chart
 from app.dutch import dutch
 from app.icons import weather_icon, weather_name
 from app.navigation import Screen
+from app.pixels import pixel_art
+from app.sources.battery import fetch_batteries
 from app.sources.calendar import fetch_events
 from app.sources.gym import fetch_busyness
 from app.sources.metro import fetch_departures
@@ -23,7 +25,7 @@ templates = Environment(
     lstrip_blocks=True,
 )
 templates.filters["dutch"] = dutch
-templates.globals.update(weather_icon=weather_icon, weather_name=weather_name)
+templates.globals.update(weather_icon=weather_icon, weather_name=weather_name, pixel_art=pixel_art)
 
 
 def day_label(day: date, today: date) -> str:
@@ -35,12 +37,15 @@ def day_label(day: date, today: date) -> str:
 
 
 async def _home(now: datetime) -> dict:
-    weather, events = await asyncio.gather(fetch_weather(), fetch_events(now))
+    weather, events, batteries = await asyncio.gather(
+        fetch_weather(), fetch_events(now), fetch_batteries(now)
+    )
     return {
         "weather": weather,
         "chart": weather_chart(weather.hours) if weather else None,
         "calendar_available": events is not None,
         "events": [(day_label(event.start.date(), now.date()), event) for event in events or []],
+        "batteries": batteries,
     }
 
 

@@ -13,6 +13,9 @@
       .column--wide { width: 430px; }
       .weather { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; }
       .weather > div { display: flex; flex-direction: column; }
+      /* Whole numbers keep the pixel art on the pixels of the display. */
+      .batteries { position: absolute; left: 320px; top: 0; height: 40px; display: flex; }
+      .batteries > div { width: 120px; display: flex; align-items: center; gap: 8px; }
     </style>
   </head>
   <body class="environment trmnl">{{ body|safe }}</body>
