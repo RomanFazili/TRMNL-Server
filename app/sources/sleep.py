@@ -1,15 +1,11 @@
 """Last night's sleep from a Fitbit, through the Google Health API."""
 
-import json
 from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from app.config import settings
-from app.sources.http import download
-
-TOKEN_URL = "https://oauth2.googleapis.com/token"
-SLEEP_URL = "https://health.googleapis.com/v4/users/me/dataTypes/sleep/dataPoints?pageSize=5"
+from app.sources.google import fetch_health
 
 
 @dataclass
@@ -29,19 +25,8 @@ class Night:
 
 async def fetch_night() -> Night | None:
     """The most recent night, or None if there is no data."""
-    if not settings.google_refresh_token:
-        return None
-    login = {
-        "client_id": settings.google_client_id,
-        "client_secret": settings.google_client_secret,
-        "refresh_token": settings.google_refresh_token,
-        "grant_type": "refresh_token",
-    }
-    reply = await download(TOKEN_URL, form=login)
-    if reply is None:
-        return None
-    sleep = await download(SLEEP_URL, token=json.loads(reply)["access_token"])
-    return parse_night(json.loads(sleep), settings.timezone) if sleep else None
+    data = await fetch_health("dataTypes/sleep/dataPoints?pageSize=5")
+    return parse_night(data, settings.timezone) if data else None
 
 
 def parse_night(data: dict, timezone: ZoneInfo) -> Night | None:

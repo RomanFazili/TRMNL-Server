@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 os.environ.update(
     BASE_URL="http://test",
@@ -12,6 +13,7 @@ os.environ.update(
     HOME_REFRESH_MINUTES="30",
     GOOGLE_REFRESH_TOKEN="",
     PREVIEW="false",
+    RAILWAY_VOLUME_MOUNT_PATH=tempfile.mkdtemp(),
     METRO_STOP_CODE="0",
     CALENDAR_URL="http://127.0.0.1:9/calendar.ics",
 )

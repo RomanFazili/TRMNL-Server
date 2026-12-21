@@ -39,6 +39,14 @@
     </div>
     <div class="title_bar">
       <span class="title">{{ now.strftime("%A %d %B")|dutch }}</span>
+      <div class="batteries">
+        {% for battery in batteries %}
+        <div>
+          {{ pixel_art(battery.name, 2) }}
+          <span class="title">{{ battery.level }}%</span>
+        </div>
+        {% endfor %}
+      </div>
       <span class="instance">Updated {{ now.strftime("%H:%M") }}</span>
     </div>
   </div>
