@@ -12,9 +12,9 @@ class Settings(BaseSettings):
 
     base_url: str
     device_token: str
-    device_id: str
     calendar_url: str
     metro_stop_code: str
+    device_id: str = ""  # Empty means that no device can register.
     latitude: float = 52.37
     longitude: float = 4.89
     timezone: ZoneInfo = ZoneInfo("Europe/Amsterdam")

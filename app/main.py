@@ -62,7 +62,7 @@ async def update_image(screen: Screen, now: datetime) -> str:
 @app.get("/api/setup")
 async def setup(id: Annotated[str, Header()] = "") -> dict:
     """Called once, after Wi-Fi setup, to exchange the MAC address for a token."""
-    if id.upper() != settings.device_id.upper():
+    if not settings.device_id or id.upper() != settings.device_id.upper():
         raise HTTPException(404, "Unknown device")
     return {
         "status": 200,
