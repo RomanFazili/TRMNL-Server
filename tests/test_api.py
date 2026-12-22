@@ -65,6 +65,11 @@ def test_unknown_devices_are_refused(client):
     assert client.get("/preview/home").status_code == 404
 
 
+def test_setup_is_off_without_a_device_id(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "device_id", "")
+    assert client.get("/api/setup", headers={"ID": ""}).status_code == 404
+
+
 def test_setup_gives_the_token_to_the_configured_device(client):
     reply = client.get("/api/setup", headers={"ID": "aa:bb:cc:dd:ee:ff"}).json()
     assert reply["api_key"] == "test-token"

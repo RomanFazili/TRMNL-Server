@@ -1,7 +1,8 @@
 # trmnl-server
 
 A small async server for the [TRMNL OG](https://trmnl.com) e-paper display. It replaces TRMNL's
-hosted service, so that the button and the timer can show different screens.
+hosted service, so that the button and the timer can show different screens. This is a personal
+project, not an official TRMNL one.
 
 | Home | Metro |
 |---|---|
@@ -11,11 +12,16 @@ hosted service, so that the button and the timer can show different screens.
 |---|---|
 | ![Gym](docs/gym.png) | ![Sleep](docs/sleep.png) |
 
-The calendar reads an iCal link from `CALENDAR_URL`. Metro shows live
-departures from [OVapi](https://github.com/skywave/KV78Turbo-OVAPI/wiki) for the platform in
-`METRO_STOP_CODE`. Sleep shows your last night from a Fitbit, if you connect it.
-The weather for `LATITUDE` and `LONGITUDE` comes from [Open-Meteo](https://open-meteo.com) (CC BY 4.0,
-free for non-commercial use). Gym still returns dummy data, in `app/sources/gym.py`.
+| Part | Source | Needed |
+|---|---|---|
+| Calendar | An iCal link | Yes |
+| Metro | [OVapi](https://github.com/skywave/KV78Turbo-OVAPI/wiki), Dutch public transport only | Yes |
+| Weather | [Open-Meteo](https://open-meteo.com) (CC BY 4.0, free for non-commercial use) | No key needed |
+| Sleep, Fitbit battery | Google Health API | Optional |
+| AirPods battery | A script on a Windows laptop | Optional |
+| Gym | **Made-up example data**, in `app/sources/gym.py` | - |
+
+The text on Home is Dutch. Change the words in `app/dutch.py` for another language.
 
 ## How it works
 
@@ -72,6 +78,19 @@ ruff check .
 1. Create a project from this GitHub repository. Railway builds the `Dockerfile`.
 2. Set the variables from `.env.example`. `BASE_URL` is the public address Railway gives you.
 3. Keep it at one replica, with app sleeping turned off.
+4. To keep the battery history after a deploy, add a volume with mount path `/data` and set
+   `RAILWAY_RUN_UID=0`, because the volume belongs to root.
+
+## Connect the device
+
+1. Update the device to the latest firmware through TRMNL first.
+2. Set `DEVICE_ID` to the MAC address of the device.
+3. Hold the button for about 6 seconds to open the Wi-Fi setup.
+4. Enter `BASE_URL` as the custom server.
+5. Once it works, clear `DEVICE_ID`, so that nobody else can register. Set it again before you reset
+   the device or change the server address.
+
+To go back, repeat these steps with TRMNL's own server address.
 
 ## Connect your Fitbit
 
@@ -113,15 +132,6 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 **Fitbit.** Uses the same connection as Sleep, above. The level is from its last sync with your phone.
 
-**Keep the history on Railway.** Without a volume, every deploy starts an empty database.
+## License
 
-1. Add a volume to the service, with mount path `/data`.
-2. Set the variable `RAILWAY_RUN_UID=0`, because the volume belongs to root.
-
-## Connect the device
-
-1. Update the device to the latest firmware through TRMNL first.
-2. Hold the button for about 6 seconds to open the Wi-Fi setup.
-3. Enter `BASE_URL` as the custom server.
-
-To go back, repeat these steps with TRMNL's own server address.
+[MIT](LICENSE)
