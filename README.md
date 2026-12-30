@@ -14,7 +14,7 @@ project, not an official TRMNL one.
 
 | Part | Source | Needed |
 |---|---|---|
-| Calendar | An iCal link | Yes |
+| Calendar | One or more iCal links, such as iCloud calendars | Yes |
 | Metro | [OVapi](https://github.com/skywave/KV78Turbo-OVAPI/wiki), Dutch public transport only | Yes |
 | Weather | [Open-Meteo](https://open-meteo.com) (CC BY 4.0, free for non-commercial use) | No key needed |
 | Sleep, Fitbit battery | Google Health API | Optional |
