@@ -1,7 +1,9 @@
-"""The next events from an iCal link."""
+"""The next events from one or more iCal links."""
 
+import asyncio
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, tzinfo
+from itertools import chain
 
 import recurring_ical_events
 from icalendar import Calendar
@@ -21,17 +23,19 @@ class Event:
 
 
 async def fetch_events(now: datetime, limit: int = 3) -> list[Event] | None:
-    """The next events, soonest first, or None if the calendar cannot be reached."""
-    content = await download(settings.calendar_url.replace("webcal://", "https://"))
-    if content is None:
+    """The next events of all calendars, soonest first, or None if none can be reached."""
+    urls = settings.calendar_url.replace("webcal://", "https://").split(",")
+    contents = await asyncio.gather(*(download(url.strip()) for url in urls))
+    calendars = [parse_events(content, now) for content in contents if content is not None]
+    if not calendars:
         return None
-    return parse_events(content, now)[:limit]
+    return sorted(chain(*calendars), key=lambda event: event.start)[:limit]
 
 
 def parse_events(content: bytes, now: datetime) -> list[Event]:
     calendar = Calendar.from_ical(content)
     occurrences = recurring_ical_events.of(calendar).between(now, now + LOOKAHEAD)
-    events = [
+    return [
         Event(
             title=str(occurrence["SUMMARY"]),
             start=_to_local(occurrence.start, now.tzinfo),
@@ -40,7 +44,6 @@ def parse_events(content: bytes, now: datetime) -> list[Event]:
         )
         for occurrence in occurrences
     ]
-    return sorted(events, key=lambda event: event.start)
 
 
 def _to_local(moment: date, timezone: tzinfo) -> datetime:
